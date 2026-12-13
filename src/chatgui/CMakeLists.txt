@@ -16,6 +16,7 @@ target_link_libraries(chatgui
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Network
 )
 
 install(TARGETS chatgui
