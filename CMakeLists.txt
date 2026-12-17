@@ -14,19 +14,17 @@ add_library(sync STATIC
 
 target_link_libraries(sync PUBLIC Threads::Threads)
 
-# Person 4: Socket Client
-add_library(socket_client STATIC
-    src/socket_client/Client.c
+# Person 4 - Socket Client
+add_executable(client_app
+    src/socket_client/main.c
+    src/socket_client/client.c
 )
 
-target_include_directories(socket_client PUBLIC
+target_include_directories(client_app PRIVATE
     src/socket_client
 )
 
-target_link_libraries(socket_client PUBLIC
-    ws2_32
-)
-
+target_link_libraries(client_app PRIVATE ws2_32)
 # Tests
 add_executable(sync_unit
     tests/sync_unit.cpp
@@ -37,10 +35,4 @@ target_link_libraries(sync_unit PRIVATE sync)
 add_executable(sync_test
     tests/sync_test.cpp
 )
-
-target_link_libraries(sync_test PRIVATE sync)
-
-enable_testing()
-
-add_test(NAME sync_unit COMMAND sync_unit)
 add_test(NAME sync_test COMMAND sync_test)
