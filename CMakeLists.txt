@@ -1,33 +1,46 @@
-cmake_minimum_required(VERSION 3.20)
-project(OS_Chat_Synchronization CXX)
+cmake_minimum_required(VERSION 3.16)
+
+project(OS_Chat_Synchronization C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Threads REQUIRED)
 
-# Person 2 module: named-semaphore producer-consumer over SharedChatState.
-add_library(synchronization STATIC src/synchronization/Synchronization.cpp)
-target_include_directories(synchronization PUBLIC common src/synchronization)
-target_link_libraries(synchronization PUBLIC Threads::Threads)
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    # standalone exes on lab PCs: no libstdc++/libwinpthread DLL hunt at demo time
-    target_link_options(synchronization PUBLIC -static)
-endif()
+# Synchronization library
+add_library(sync STATIC
+    src/synchronization/sync.cpp
+)
 
-add_executable(sync_unit tests/sync_unit.cpp)
-target_link_libraries(sync_unit PRIVATE synchronization)
+target_link_libraries(sync PUBLIC Threads::Threads)
 
-add_executable(sync_test tests/sync_test.cpp)
-target_link_libraries(sync_test PRIVATE synchronization)
+# Person 4: Socket Client
+add_library(socket_client STATIC
+    src/socket_client/Client.c
+)
+
+target_include_directories(socket_client PUBLIC
+    src/socket_client
+)
+
+target_link_libraries(socket_client PUBLIC
+    ws2_32
+)
+
+# Tests
+add_executable(sync_unit
+    tests/sync_unit.cpp
+)
+
+target_link_libraries(sync_unit PRIVATE sync)
+
+add_executable(sync_test
+    tests/sync_test.cpp
+)
+
+target_link_libraries(sync_test PRIVATE sync)
 
 enable_testing()
+
 add_test(NAME sync_unit COMMAND sync_unit)
-# Two-process proof (real IPC) is tests/run_sync_test.ps1, kept as a script
-# because it must launch A and B concurrently and check both logs.
-# Person 4: Socket Client
-add_library(socket_client STATIC src/socket_client/Client.cpp)
-
-target_include_directories(socket_client PUBLIC src/socket_client)
-
-target_link_libraries(socket_client PUBLIC ws2_32)
+add_test(NAME sync_test COMMAND sync_test)
