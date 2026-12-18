@@ -1,36 +1,12 @@
-#ifndef CLIENT_H
-#define CLIENT_H
+#ifndef Client_h
+#define Client_h
 
-#include <string>
-#include <winsock2.h>
-#include <ws2tcpip.h>
+#include <stdbool.h>
+#include <stddef.h>
 
-// الجزء الأول: تعريف كلاس Client والمتغيرات الداخلية
-// الكلاس مسؤول عن إنشاء الاتصال بالسيرفر وإرسال واستقبال الرسائل.
-class Client {
-
-private:
-    SOCKET clientSocket;
-    std::string buffer;
-    bool winsockInitialized;
-
-public:
-
-    // الجزء الثاني: تعريف الدوال المستخدمة في الاتصال
-    // هذه الدوال تسمح لباقي أجزاء البرنامج بالتعامل مع السيرفر.
-    Client();
-    ~Client();
-
-    Client(const Client&) = delete;
-    Client& operator=(const Client&) = delete;
-
-    bool connectToServer(const std::string& ip, int port);
-
-    bool sendText(const std::string& line);
-
-    bool receiveLine(std::string& out);
-
-    void disconnect();
-};
+bool client_connect(const char* ip, int port);
+bool client_send_text(const char* line);
+bool client_receive_line(char* out, size_t out_size);
+void client_disconnect(void);
 
 #endif
